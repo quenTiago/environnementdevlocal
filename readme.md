@@ -1,125 +1,108 @@
 
-# 🧱 MediaSchool Dev Environment
+# Environnement de développement local
 
-🚀 Environnement complet Dockerisé pour MediaSchool — un seul `docker-compose up` et c’est parti !
+Environnement Docker prêt à l’emploi pour développer un frontend statique, un backend PHP et une base MariaDB, avec phpMyAdmin pour l’administration.
 
----
-
-## 🏁 Démarrage Rapide
-
-### 1️⃣ Cloner le projet
-
-```bash
-git clone <url_du_projet>
-cd mediaschool
-```
-
----
-
-### 2️⃣ Ajouter votre code
-
-Placez vos fichiers dans la bonne structure :
+## Contenu du projet
 
 ```
 .
 ├── backend/
-│   └── src/        ← votre code backend (PHP, Node.js, etc.)
-│
-└── frontend/
-    └── src/        ← votre code frontend (React, Vue, HTML/CSS, etc.)
+│   ├── Dockerfile
+│   └── src/
+│       ├── index.php
+│       └── host-info.php
+├── frontend/
+│   ├── Dockerfile
+│   ├── nginx.conf
+│   └── src/
+│       ├── index.html
+│       ├── css/
+│       └── webfonts/
+├── docker-compose.yml
+├── start.ps1
+└── stop.ps1
 ```
 
----
+## Prérequis
 
-### 3️⃣ Lancer l’environnement
+- Docker Desktop
+- Docker Compose v2
+- PowerShell sur Windows
 
-Depuis la racine du projet :
+## Démarrage rapide
+
+### Sur Windows
+
+Le script `start.ps1` génère automatiquement un fichier `.env` avec des ports adaptés à votre utilisateur Windows, puis lance les conteneurs.
+
+```powershell
+./start.ps1
+```
+
+Vous pouvez aussi préciser un autre nom d’utilisateur si besoin :
+
+```powershell
+./start.ps1 -User testuser
+```
+
+### Stop Sur Windows
+
+```powershell
+./stop.ps1
+```
+
+## Accès aux services
+
+Les ports sont définis dans le fichier `.env` généré par `start.ps1`.
+
+| Service | URL | Description |
+| --- | --- | --- |
+| Frontend | http://localhost:<PORT_FRONTEND> | Interface principale servie par Nginx |
+| phpMyAdmin | http://localhost:<PORT_PMA> | Administration de la base MariaDB |
+| MariaDB | localhost:<PORT_DB> | Accès direct depuis un client SQL |
+
+Si vous lancez Docker Compose manuellement, veillez à définir les variables `PORT_FRONTEND`, `PORT_PMA` et `PORT_DB` dans `.env`.
+
+## Identifiants de la base
+
+- Base : `mediaschooldb`
+- Utilisateur : `mediaschooluser`
+- Mot de passe : `mediaschoolpass`
+- Mot de passe root : `rootpass`
+
+## Architecture technique
+
+- Frontend : Nginx + fichiers statiques dans `frontend/src`
+- Backend : PHP 8.2 FPM dans `backend/src`
+- Base de données : MariaDB 11.5
+- Administration : phpMyAdmin
+
+Le frontend est servi par Nginx et relaie les requêtes PHP vers le conteneur backend via FastCGI. Le backend fournit notamment `index.php` pour le ping et `host-info.php` pour les informations système.
+
+## Workflow de développement
+
+1. Modifiez les fichiers dans `frontend/src` ou `backend/src`.
+2. Sauvegardez.
+3. Rafraîchissez le navigateur.
+
+Les volumes Docker montent directement les sources locales, donc les changements sont visibles immédiatement.
+
+## Commandes utiles
 
 ```bash
-docker-compose up -d --build
+docker compose ps
+docker compose logs -f backend
+docker compose logs -f frontend
+docker compose logs -f db
 ```
 
-🕐 Le premier lancement peut prendre quelques minutes pendant la construction des images.
+## Dépannage rapide
 
----
+- Si les conteneurs ne démarrent pas, vérifiez que Docker Desktop est lancé.
+- Si les ports sont déjà utilisés, supprimez `.env` puis relancez `start.ps1` pour en régénérer un autre.
+- Si vous modifiez `docker-compose.yml`, `frontend/Dockerfile` ou `backend/Dockerfile`, relancez avec `docker compose up -d --build`.
 
-## ✨ Workflow Dev
+## Auteur
 
-Une fois lancé :
-
-1. Codez dans `backend/src` ou `frontend/src`
-2. Sauvegardez vos fichiers
-3. Rafraîchissez le navigateur
-
-💡 Les changements s’appliquent instantanément — zéro redémarrage requis.
-
----
-
-## 🌐 Accès aux Services
-
-| Service                      | URL Locale                                     | Notes / Identifiants          |
-| ---------------------------- | ---------------------------------------------- | ----------------------------- |
-| 🖥️ Frontend (Site Web)      | [http://localhost:3000](http://localhost:3000) | Résultat de votre code        |
-| 🧮 phpMyAdmin                | [http://localhost:8080](http://localhost:8080) | Interface de gestion MySQL    |
-| 🗄️ Base de Données (direct) | `localhost:3306`                               | Pour DBeaver, TablePlus, etc. |
-
-**Identifiants MySQL :**
-
-```
-Utilisateur : mediaschooluser
-Mot de passe : mediaschoolpass
-Base : mediaschooldb
-```
-
----
-
-## 🛠️ Commandes Docker Utiles
-
-| Action                             | Commande                         |
-| ---------------------------------- | -------------------------------- |
-| 🚫 Stopper tous les services       | `docker-compose down`            |
-| 🧩 Voir l’état des services        | `docker-compose ps`              |
-| 🧾 Logs d’un service (ex: backend) | `docker-compose logs -f backend` |
-
----
-
-## 🧩 Stack Technique
-
-| Composant           | Technologie              |
-| ------------------- | ------------------------ |
-| 🐳 Conteneurisation | Docker & Docker Compose  |
-| ⚙️ Backend          | PHP / Node.js            |
-| 🎨 Frontend         | React / Vue / HTML / CSS |
-| 💾 Base de données  | MySQL                    |
-| 🧮 Admin DB         | phpMyAdmin               |
-
----
-
-## 💡 Tips & Tricks
-
-* 🔁 Si tu modifies la config Docker :
-
-  ```bash
-  docker-compose up -d --build
-  ```
-* 🧹 Nettoyer ton environnement :
-
-  ```bash
-  docker system prune -a
-  ```
-* 🕵️‍♂️ Debug rapide :
-
-  ```bash
-  docker-compose logs -f backend
-  ```
-
----
-
-## 👨‍💻 Auteur
-
-**Tiago Q**
-Environnement de développement prêt à coder — sans prise de tête 🧠💻
-
-Made with ❤️ & ☕ by the MediaSchool SISR Team
-
----
+Tiago Q
